@@ -5,7 +5,7 @@
   var scoreEl = document.getElementById("score");
   var bestEl = document.getElementById("best");
   var statusEl = document.getElementById("status");
-  var board, score, over, won;
+  var board, score, over, won, history;
 
   var best = Number(localStorage.getItem("merge-tiles-best") || 0);
   bestEl.textContent = best;
@@ -29,7 +29,7 @@
 
   function start() {
     board = C.newGame();
-    score = 0; over = false; won = false;
+    score = 0; over = false; won = false; history = [];
     statusEl.textContent = "";
     render();
   }
@@ -38,6 +38,7 @@
     if (over) return;
     var res = C.move(board, dir);
     if (!res.moved) return;
+    history.push({ board: board.slice(), score: score, won: won });
     board = C.spawn(res.board);
     score += res.gained;
     if (!won && C.hasWon(board)) {
@@ -51,12 +52,22 @@
     render();
   }
 
+  function undo() {
+    var prev = history.pop();
+    if (!prev) return;
+    board = prev.board; score = prev.score; won = prev.won;
+    over = false;
+    statusEl.textContent = "";
+    render();
+  }
+
   var keys = {
     ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
     a: "left", d: "right", w: "up", s: "down",
     A: "left", D: "right", W: "up", S: "down",
   };
   document.addEventListener("keydown", function (e) {
+    if (e.key === "u" || e.key === "U") { undo(); return; }
     var dir = keys[e.key];
     if (!dir) return;
     e.preventDefault();
@@ -78,5 +89,6 @@
   }, { passive: true });
 
   document.getElementById("new").addEventListener("click", start);
+  document.getElementById("undo").addEventListener("click", undo);
   start();
 })();

@@ -4,6 +4,8 @@ A 2048-style tile-merging game in the browser. No dependencies, no
 build step, works offline — open `index.html` and play.
 
 - Slide with arrow keys / WASD, or swipe on touch screens
+- Undo button (or the U key) takes back moves one at a time, all the
+  way to the start — even after game over
 - Equal tiles merge into double; a tile made by a merge can't merge
   again in the same move, which is where the planning lives
 - A new 2 (90%) or 4 (10%) appears after every move that changes
